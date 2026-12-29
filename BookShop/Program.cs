@@ -1,6 +1,7 @@
 using BookShop.Middleware;
 using BookShop.Models;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using BookShop.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 // appsettings.json er "AppSettings" section -> AppSettings class-e map hobe
@@ -14,6 +15,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.AccessDeniedPath = "/Account/AccessDenied";
         options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
     });
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddAuthorization();
 
 // Add services to the container.
