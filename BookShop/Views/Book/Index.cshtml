@@ -1,0 +1,24 @@
+﻿@model List<BookShop.Models.ViewModels.BookViewModel>
+@{
+    ViewData["Title"] = "All books";
+}
+<div class="d-xl-inline-flex justify-content-between">
+<div class="d-xl-inline-flex gap-3 mb-3">
+    <a href="/" class="btn btn-sm btn-primary ms-2">All</a>
+    <a href="/book/?category=Programming" class="btn btn-sm btn-primary ms-2">Programming</a>
+    <a href="/book/?category=Database" class="btn btn-sm btn-primary ms-2">Database</a>
+</div>
+<div>
+    <a href="/create" class="btn btn-sm btn-primary ms-2">+Create Book</a>
+</div>
+</div>
+@{
+    var totalCount = Model.Count();
+    <p>Total book : @totalCount</p>
+}
+@foreach (var book in Model)
+{
+
+   
+    <partial name="_BookCard" model="book"/>
+}
