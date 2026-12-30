@@ -9,6 +9,9 @@ public interface IBookRepository
     Task<List<BookViewModel>> GetAllAsync();
     Task AddAsync(CreateBookViewModel model, int stock);
     Task<BookViewModel?> DetailsBookAsync(int id);
+    Task<bool> GetBookByIdAsync(int id);
+    Task<int> GetStockAsync(int bookId);
+    Task DecreaseStockAsync(int bookId, int qty);
 }
 
 public class BookRepository : IBookRepository
@@ -69,6 +72,18 @@ public class BookRepository : IBookRepository
         return null;
     }
 
+    public async Task<bool> GetBookByIdAsync(int id)
+    {
+        const string sql = @"
+        SELECT TOP 1 1 FROM Books WHERE Id = @id;";
+
+        using var cmd = new SqlCommand(sql, _conn, _tx);
+        cmd.Parameters.AddWithValue("@id", id);
+
+        var result = await cmd.ExecuteScalarAsync();
+        return result != null;
+    }
+
     public async Task AddAsync(CreateBookViewModel model, int stock)
     {
         const string sql = @"
@@ -81,6 +96,27 @@ public class BookRepository : IBookRepository
         cmd.Parameters.AddWithValue("@Category", model.Category);
         cmd.Parameters.AddWithValue("@Price", model.Price);
         cmd.Parameters.AddWithValue("@Stock", stock);
+
+        await cmd.ExecuteNonQueryAsync();
+    }
+
+    
+    public async Task<int> GetStockAsync(int bookId)
+    {
+        const string sql = "SELECT Stock FROM Books WHERE Id = @Id";
+        using var cmd = new SqlCommand(sql, _conn, _tx);
+        cmd.Parameters.AddWithValue("@Id", bookId);
+
+        var result = await cmd.ExecuteScalarAsync();
+        return result == null ? -1 : Convert.ToInt32(result);
+    }
+
+    public async Task DecreaseStockAsync(int bookId, int qty)
+    {
+        const string sql = "UPDATE Books SET Stock = Stock - @Qty WHERE Id = @Id";
+        using var cmd = new SqlCommand(sql, _conn, _tx);
+        cmd.Parameters.AddWithValue("@Qty", qty);
+        cmd.Parameters.AddWithValue("@Id", bookId);
 
         await cmd.ExecuteNonQueryAsync();
     }

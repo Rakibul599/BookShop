@@ -43,13 +43,13 @@ namespace BookShop.Controllers
             return View(books);
             //return Content("All books Page..");
         }
-        public IActionResult Details(int id)
+        public async Task<IActionResult> Details(int id)
         {
             if(id<=0)
             {
                 return BadRequest("Invalid book Request");
             }
-            var books=_unitOfWork.Books.DetailsBookAsync(id);
+            var books=await _unitOfWork.Books.DetailsBookAsync(id);
             if (books == null)
             {
                 return NotFound();
@@ -80,7 +80,7 @@ namespace BookShop.Controllers
             catch
             {
                 _unitOfWork.Rollback();
-                ModelState.AddModelError("", "Database-e save kora jayni.");
+                ModelState.AddModelError("", "An error occuered for book save");
                 return View(model);
             }
         }

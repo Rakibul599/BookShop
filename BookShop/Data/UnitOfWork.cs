@@ -7,7 +7,8 @@ using Microsoft.Data.SqlClient;
 namespace BookShop.Data;
 public interface IUnitOfWork : IDisposable
 {
-    IBookRepository Books { get; set; }
+    IBookRepository Books { get; }
+    IOrderRepository Orders { get; }
     void Commit();
     void Rollback();
 }
@@ -22,7 +23,8 @@ public class UnitOfWork : IUnitOfWork
     private readonly SqlConnection _conn;
     private readonly SqlTransaction _tx;
 
-    public IBookRepository Books { get; set; }
+    public IBookRepository Books { get;  }
+    public IOrderRepository Orders { get; }
 
     public UnitOfWork(IConfiguration config)
     {
@@ -32,6 +34,7 @@ public class UnitOfWork : IUnitOfWork
         _tx = _conn.BeginTransaction();
 
         Books = new BookRepository(_conn, _tx);
+        Orders = new OrderRepository(_conn, _tx);
     }
 
     public void Commit()

@@ -13,6 +13,7 @@ namespace BookShop.Models.ViewModels
         public string? Author { get; set; }
         [Range(10,1000,ErrorMessage ="Product Price is 10 to 1000")]
         public decimal Price { get; set; }
+        public int Stock {  get; set; }
         public bool InStock { get; set; } = true;
     }
 }
